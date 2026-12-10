@@ -32,6 +32,8 @@ paper (and in Section 2 of the notebook).
 | `reproduce_results.ipynb` | Main notebook: runs the full pipeline and writes every figure and table. |
 | `simulator.py` | The influenza B model (`model`, `run_single_simulation`, stochastic ensembles, `redraw_fig3`). |
 | `simulator_leaky.py` | The same model with leaky cross‑immunity (SI). |
+| `stochastic_ensemble.py` | The stochastic predictions across all 595 filtered samples (Results): 10^5 runs, each with one of the samples drawn at random (Section 5 of the notebook, or from the command line). |
+| `ensemble_n100000_seed2026/` | Its results in the paper: `samples.csv` (one row per sample: its runs, Victoria's extinctions, Yamagata's R_e and outbreaks on each date) and `summary.csv` (the probabilities, with their Monte Carlo standard errors). |
 | `requirements.txt` | Pinned package versions used for the results. |
 | `tests/` | Tests of the model and a parameter-recovery test (see *Tests*). |
 | `filtered_nh_expected.npz` | Every filtered sample's weekly NH infections in the weeks of the data, for the parameter-recovery test (see *Tests*). |
@@ -82,6 +84,15 @@ stochastic ensemble.
   figures and probabilities, at about 40 minutes per sample for the four best
   fits. Lower `NSIMS` for a quick qualitative check (the figures and
   percentages then differ slightly).
+- **Stochastic predictions across the samples (end of Section 5).**
+  `stochastic_ensemble.py` gives each of the `NSIMS` runs one of the 595
+  filtered samples, drawn at random. A drawn sample takes about 20 s whatever
+  its number of runs, so with 10^5 runs (every sample drawn) the ensemble takes
+  about 3 core‑hours, spread over `N_CORES` processes. The paper's results are
+  bundled in `ensemble_n100000_seed2026/`; delete `summary.csv` there to
+  recompute them. From the command line, `python stochastic_ensemble.py run
+  --workers 8` and then `python stochastic_ensemble.py combine` do the same in
+  30 chunks, and a chunk already written is not run again (see its docstring).
 - **Redrawing.** The model figures of Sections 5 and 7 save the data they show
   next to them (`<figure>_plotdata.pkl`); `simulator.redraw_fig3('<figure>.png',
   title=...)` redraws one without rerunning the model.
@@ -103,6 +114,10 @@ runs, in a few minutes, the tests in `tests/`. Those of the model (`test_model.p
 - without cross-immunity, the leaky model is the all-or-none model;
 - small stochastic ensembles return the same results as they print. Their exact counts depend on numpy's
   random streams, so this test needs the numpy version in `requirements.txt`.
+
+The ensemble across the samples (`test_ensemble.py`): its bundled results come from its draw (10^5 runs over
+the 595 samples) and add up to its summary, and the sample with the fewest runs, run again, gives its bundled
+results exactly (about 20 s; again with the numpy version in `requirements.txt`).
 
 Parameter recovery (`test_synthetic_data.py`): synthetic NH FluNet reports are drawn from the best fit (its
 weekly infections and fitted reporting rates, through the likelihood's Poisson model, with the typed
@@ -143,7 +158,7 @@ real data.
 | Figs. S13, S15, S17 | `sto_nh_rank2.png`, `sto_nh_rank3.png`, `sto_nh_rank4.png` | 5 |
 | Fig. S19 | `no_lockdown_rank3.png` | 8. Rank 3 without the lockdown |
 | Figs. S20–S23 | `nh_fit_rank1.png` … `nh_fit_rank4.png` | 4 |
-| Numbers in the text | printed by the cells; `summary_across_samples.csv` (medians across the samples), `leaky_scan.csv` (SI, leaky immunity) | 3, 6, 7, 10 |
+| Numbers in the text | printed by the cells; `summary_across_samples.csv` (medians across the samples), `ensemble_n100000_seed2026/summary.csv` (the stochastic predictions across the samples), `leaky_scan.csv` (SI, leaky immunity) | 3, 5, 6, 7, 10 |
 
 The figures are drawn at their printed size, so the font sizes in the code are
 the printed sizes.
@@ -163,6 +178,11 @@ the printed sizes.
 - A run whose model fails is recorded (`success=False`) instead of stopping the search; `model()`
   returns the results of its stochastic ensembles as well as printing them; tests, including a
   parameter-recovery test with synthetic data (`tests/`). The results are unchanged.
+- The stochastic predictions across all 595 filtered samples
+  (`stochastic_ensemble.py`): 10^5 runs, each with a sample drawn at random, so
+  that the spread of the parameters is carried into the predictions. `model()`
+  takes a `seed` for its stochastic ensembles (default 1, which gives the
+  previous results).
 - New analyses: the four best fits side by side (Table S1; Figs. S13–S23),
   the reporting rates (Figs. S10–S11), the timing of Victoria's minimum
   (Fig. S9), leaky cross‑immunity, and the influenza B infections per year with

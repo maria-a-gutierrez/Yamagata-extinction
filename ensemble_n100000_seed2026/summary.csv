@@ -1,0 +1,6 @@
+quantity,samples,runs,count,probability,monte_carlo_se
+Victoria extinct before its re-emergence,595,100000,70203,0.70203,0.0014463190488270558
+Yamagata outbreak of at least 100 infections after one infection on 2026-10-01,595,100000,9950,0.0995,0.0009465714447414944
+Yamagata outbreak of at least 100 infections after one infection on 2027-01-01,595,100000,18847,0.18847,0.0012367257541589405
+Yamagata outbreak of at least 100 infections after one infection on 2027-04-01,595,100000,15412,0.15412,0.001141783804404319
+Yamagata outbreak of at least 100 infections after one infection on 2027-07-01,595,100000,8451,0.08451,0.0008795911544575696

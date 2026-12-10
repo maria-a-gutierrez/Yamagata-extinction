@@ -25,6 +25,7 @@
 # redraw_fig3() can restyle it without rerunning anything. It returns a dict (RESULT_KEYS), including the
 # ensembles' results: stoch_extinction_pct_V (% of the Victoria runs extinct before its recovery) and
 # reintroductions (per reintroduction date: R_e and fadeouts, the runs with fewer than 100 infections).
+# seed (default 1) seeds both ensembles.
 #
 # run_single_simulation() is the wrapper that the Latin hypercube search calls; a run that fails is
 # recorded with success=False.
@@ -197,7 +198,7 @@ def model(
         m = 0.0060,                        
         threshold: float = 1.0, 
         season_amp: float = 0.1, season_phase: float = 90, season_period: float = 365.25,
-        plot: bool = True, transient_years=15.75, shortcuts: bool = True, name=None, title=None, style=None, stochastic: bool = False, nsims=100, stochastic2: bool = False, nsims2=100,
+        plot: bool = True, transient_years=15.75, shortcuts: bool = True, name=None, title=None, style=None, stochastic: bool = False, nsims=100, stochastic2: bool = False, nsims2=100, seed=1,
         **solver_kwargs):
 
     S_V, S_Y, I_V, I_Y, simple_coexist = coexistence_equilibrium(R0V, R0Y, gamma, omegaV, omegaY, sigmaVY, sigmaYV, mortality_rate)
@@ -475,7 +476,7 @@ def model(
                     y_start_state=yamagata_extinction_state_captured,
                     N1=N1, N2=N2, N3=N3, betaV=betaV, gamma=gamma, mu=mortality_rate, omegaV=omegaV, m=m,
                     season_amp=season_amp, season_phase=season_phase, season_period=season_period,
-                    t_lock=t_lock, Lockdown_duration=Lockdown_duration, c_pandemic=c_pandemic, n_sims=nsims, seed=1,
+                    t_lock=t_lock, Lockdown_duration=Lockdown_duration, c_pandemic=c_pandemic, n_sims=nsims, seed=seed,
                     t_check=t_check_extinct)
 
                 # Count the number of simulations where the final count of active infections is 0
@@ -572,7 +573,7 @@ def model(
                         forceV_det[1, step_idx] = betaV * seas2_arr[step_idx] * cm_arr[step_idx] * (a2*iv2 + m*(iv1*q1 + iv3*q3))
                         forceV_det[2, step_idx] = betaV * seas3_arr[step_idx] * cm_arr[step_idx] * (a3*iv3 + m*(iv1*q1 + iv2*q2))
                     
-                    rng = np.random.default_rng(1) # All 4 hypothetical dates can use the same NRG
+                    rng = np.random.default_rng(seed)  # the same seed for all 4 hypothetical dates
                     N_vec = np.array([N1, N2, N3])
                     a_vec, q_vec = np.array([a1, a2, a3]), np.array([q1, q2, q3])
                     births_Y = mortality_rate * N_vec
